@@ -307,6 +307,13 @@ async function doLogin(){
   if(!email||!password)return amsg("Enter your email and password.","err");
   const{error}=await sb.auth.signInWithPassword({email,password});
   if(error)return amsg(error.message==="Invalid login credentials"?"Invalid email or password.":error.message,"err");
+  await bootApp();
+}
+  const email=document.getElementById("aMail").value.trim().toLowerCase();
+  const password=document.getElementById("aPass").value;
+  if(!email||!password)return amsg("Enter your email and password.","err");
+  const{error}=await sb.auth.signInWithPassword({email,password});
+  if(error)return amsg(error.message==="Invalid login credentials"?"Invalid email or password.":error.message,"err");
 }
 async function doForgot(){
   const email=prompt("Enter your account email:");if(!email)return;
