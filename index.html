@@ -764,7 +764,7 @@ async function saveWord(){
 }
 
 /* ============================= SESSIONS ============================= */
-let session=null;
+
 function curPos(){return R.mode==="pdf"?R.pdfPage:1}
 function startSession(id){endSession();session={book_id:id,started:Date.now(),startPos:curPos(),mode:R.mode}}
 async function endSession(){
