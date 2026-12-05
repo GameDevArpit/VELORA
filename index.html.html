@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VELORA — Read. Discover. Become.</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<style>
+:root{--bg:#14110f;--bg2:#1b1715;--panel:#221d1a;--panel2:#2a2420;--line:#362e28;--ink:#efe7db;--ink2:#cdbfb0;--muted:#9b8c80;--gold:#d4a94f;--sage:#8fa07c;--terra:#c3694a;--bad:#c05a4a;--r:14px;--max:1160px}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4,.serif{font-family:'Lora',Georgia,serif;font-weight:500}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);padding:9px 15px;border-radius:999px;cursor:pointer;transition:.18s;font-size:14px}
+.btn:hover{border-color:var(--gold);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#201a12;font-weight:700}
+.btn.gold:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.btn.danger{border-color:#5c322b;color:#e2988a}
+.btn.danger:hover{background:#3a221d;border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.in{background:#1a1613;border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:var(--ink);width:100%}
+.in:focus{outline:none;border-color:var(--gold)}
+label.lab{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px;letter-spacing:.4px;text-transform:uppercase}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.muted{color:var(--muted)}.small{font-size:13px}
+.tiny{font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.sechead{display:flex;align-items:baseline;gap:14px;margin:34px 0 14px}
+.sechead h2{margin:0;font-size:22px}
+.divider{height:1px;background:var(--line);margin:28px 0}
+#auth{min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(900px 500px at 50% -10%,#2a211a 0%,var(--bg) 60%)}
+.authbox{width:100%;max-width:420px}
+.brandbig{font-family:'Lora',serif;font-size:40px;letter-spacing:7px;text-align:center;color:var(--gold)}
+.brandsub{text-align:center;letter-spacing:5px;font-size:11px;color:var(--muted);margin:6px 0 26px;text-transform:uppercase}
+.msg{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#1a1613}
+.msg.err{border-color:#5c322b;color:#e2988a}
+.msg.ok{border-color:#35492f;color:#a9c79f}
+header{position:sticky;top:0;z-index:40;background:rgba(20,17,15,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:14px;height:60px}
+.brand{font-family:'Lora',serif;letter-spacing:5px;color:var(--gold);font-size:19px;cursor:pointer;white-space:nowrap}
+nav.main{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.main::-webkit-scrollbar{display:none}
+nav.main button{background:none;border:0;padding:8px 12px;border-radius:9px;color:var(--ink2);cursor:pointer;font-size:14px;white-space:nowrap}
+nav.main button:hover{background:var(--panel)}
+nav.main button.on{color:var(--gold);background:var(--panel)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(140deg,var(--gold),var(--terra));color:#201a12;display:grid;place-items:center;font-weight:700;cursor:pointer;flex:none}
+.menu{position:absolute;right:20px;top:56px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:210px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 11px;border-radius:8px;color:var(--ink);cursor:pointer;font-size:14px}
+.menu button:hover{background:var(--panel2)}
+.burger{display:none}
+.hero{padding:42px 0 10px;border-bottom:1px solid var(--line);background:radial-gradient(800px 320px at 15% 0%,#2a211a 0%,transparent 70%)}
+.hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 8px;line-height:1.1}
+.hero .tag{letter-spacing:6px;font-size:11px;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+.hero p{color:var(--ink2);max-width:560px;margin:0 0 18px;line-height:1.6}
+.heroStats{display:flex;gap:26px;flex-wrap:wrap;margin:20px 0 4px}
+.hs b{display:block;font-family:'Lora',serif;font-size:25px;color:var(--gold);line-height:1.1}
+.hs span{font-size:11px;letter-spacing:.7px;color:var(--muted);text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:18px}
+.shelf{display:flex;gap:16px;overflow-x:auto;padding-bottom:10px}
+.shelf::-webkit-scrollbar{height:6px}.shelf::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.shelf .bk{min-width:155px}
+.bk{cursor:pointer}
+.cov{position:relative;aspect-ratio:2/3;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.07);box-shadow:0 10px 26px rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:space-between;padding:13px;transition:.2s}
+.cov.photo{background-size:cover;background-position:center}
+.bk:hover .cov{transform:translateY(-4px)}
+.cov:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.12),transparent 42%);pointer-events:none}
+.cov .ct{font-family:'Lora',serif;font-size:14.5px;line-height:1.25;color:#fdf6e9;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.cov .ca{font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.pbar{height:3px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;margin-top:9px}
+.pbar i{display:block;height:100%;background:var(--gold)}
+.bk h4{margin:9px 0 2px;font-size:13.5px;font-weight:500;line-height:1.3}
+.bk .by{font-size:11.5px;color:var(--muted)}
+.chip{display:inline-block;font-size:11px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink2);background:#1a1613;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--gold);color:var(--gold)}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
+.ovl{position:fixed;inset:0;background:rgba(10,8,7,.72);backdrop-filter:blur(4px);z-index:60;display:grid;place-items:center;padding:18px;overflow:auto}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:720px;width:100%;max-height:88vh;overflow:auto;padding:24px;position:relative}
+.x{position:absolute;top:14px;right:16px}
+#reader{position:fixed;inset:0;z-index:70;background:#120f0d;display:flex;flex-direction:column}
+.rtop,.rbot{background:rgba(26,22,19,.96);border-color:var(--line);display:flex;align-items:center;gap:7px;padding:9px 12px;flex:none;flex-wrap:wrap}
+.rtop{border-bottom:1px solid var(--line)}
+.rbot{border-top:1px solid var(--line);justify-content:center}
+.rprog{height:2px;background:#2a2420;flex:none}
+.rprog i{display:block;height:100%;background:var(--gold)}
+.rstage{flex:1;overflow:auto;display:flex;justify-content:center;padding:24px 14px 36px;position:relative}
+.paper{background:#f6efe2;color:#2c2620;border-radius:4px;padding:48px 42px;width:100%;max-width:580px;min-height:62vh;box-shadow:0 18px 50px rgba(0,0,0,.5);position:relative}
+.paper h3{margin:0 0 18px;font-size:20px;color:#1f1a16}
+.paper p{font-family:'Lora',serif;font-size:18.5px;line-height:1.75;margin:0 0 1.05em;text-align:justify}
+.paper .pn{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:11px;color:#9b8b76}
+.w{cursor:pointer;border-radius:3px}.w:hover{background:rgba(212,169,79,.3)}
+mark.hl{background:rgba(212,169,79,.42);padding:1px 0}
+.pdfwrap{position:relative;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5);max-width:100%}
+.pdfwrap canvas{display:block;max-width:100%;height:auto}
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;transform-origin:0 0}
+.textLayer span{color:transparent;position:absolute;white-space:pre;cursor:text}
+.textLayer ::selection{background:rgba(212,169,79,.4)}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(400px,92vw);background:var(--panel);border-left:1px solid var(--line);z-index:80;padding:22px;overflow:auto;box-shadow:-24px 0 60px rgba(0,0,0,.5)}
+.wordpanel{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(600px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;z-index:90;box-shadow:0 22px 60px rgba(0,0,0,.6)}
+.kv{display:flex;gap:10px;margin:7px 0;font-size:14px}
+.kv b{min-width:92px;color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.4px;padding-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.stat b{display:block;font-family:'Lora',serif;font-size:28px;color:var(--gold);line-height:1.1}
+.bars{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:10px}
+.bars div{flex:1;background:linear-gradient(180deg,var(--gold),#8a6f2e);border-radius:5px 5px 0 0;min-height:3px;position:relative}
+.bars div span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted)}
+.list{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.item{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.item:last-child{border-bottom:0}
+.item:hover{background:var(--panel2)}
+.quote{font-family:'Lora',serif;font-style:italic;line-height:1.55}
+.flash{background:linear-gradient(160deg,#272019,#1c1815);border:1px solid var(--line);border-radius:18px;padding:36px 24px;text-align:center;min-height:220px;display:grid;place-content:center;gap:12px}
+.flash .wd{font-family:'Lora',serif;font-size:32px;color:var(--gold)}
+pre.sql{background:#15120f;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:11.5px;line-height:1.5;color:#cfc3b2;max-height:300px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);color:var(--ink);padding:11px 18px;border-radius:999px;z-index:200;font-size:14px;box-shadow:0 14px 34px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:860px){
+ nav.main{position:fixed;left:0;right:0;top:60px;background:var(--bg2);border-bottom:1px solid var(--line);flex-direction:column;padding:8px;display:none}
+ nav.main.open{display:flex}
+ nav.main button{text-align:left;padding:11px}
+ .burger{display:block}
+ .paper{padding:30px 20px;min-height:58vh}
+ .paper p{font-size:17px}
+ .hs b{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<div id="boot" style="min-height:100vh;display:grid;place-items:center;background:var(--bg)">
+  <div style="text-align:center"><div class="spin"></div><div class="tiny" style="margin-top:14px">Connecting to VELORA…</div></div>
+</div>
+
+<div id="auth" class="hide">
+  <div class="authbox">
+    <div class="brandbig">VELORA</div>
+    <div class="brandsub">Read. Discover. Become.</div>
+    <div class="card" id="authCard"></div>
+    <p class="tiny" id="authFoot" style="margin-top:16px;line-height:1.7;text-align:center">Private &amp; invite-only.</p>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <div class="wrap hbar">
+    <button class="btn ghost sm burger" id="burger">☰</button>
+    <div class="brand" onclick="go('library')">VELORA</div>
+    <nav class="main" id="nav">
+      <button data-s="library" class="on">Library</button>
+      <button data-s="stats">Stats</button>
+      <button data-s="vault">Vault</button>
+      <button data-s="highlights">Highlights</button>
+      <button data-s="bookmarks">Bookmarks</button>
+      <button data-s="vocab">My Vocabulary</button>
+      <button data-s="admin" id="navAdmin" class="hide">Admin</button>
+      <button data-s="setup">Setup</button>
+    </nav>
+    <div class="sp"></div>
+    <select class="in" id="lvl" style="width:auto;padding:7px 10px" title="Explain level">
+      <option value="beginner">Beginner</option>
+      <option value="intermediate" selected>Intermediate</option>
+      <option value="advanced">Advanced</option>
+    </select>
+    <div class="avatar" id="av" onclick="toggleMenu()">A</div>
+  </div>
+  <div class="menu hide" id="menu">
+    <div style="padding:9px 11px;border-bottom:1px solid var(--line);margin-bottom:6px">
+      <div id="meName" style="font-size:14px"></div>
+      <div id="meMail" class="tiny" style="letter-spacing:.3px;text-transform:none"></div>
+    </div>
+    <button onclick="go('vault');toggleMenu()">My notes &amp; Vault</button>
+    <button onclick="exportVocab();toggleMenu()">Export vocabulary (CSV)</button>
+    <button onclick="go('setup');toggleMenu()">Setup &amp; status</button>
+    <button onclick="doLogout()" style="color:#e2988a">Sign out</button>
+  </div>
+</header>
+<main>
+  <section id="s-library">
+    <div class="hero">
+      <div class="wrap">
+        <div class="tag">Read. Discover. Become.</div>
+        <h1 id="heroHi">Good evening.</h1>
+        <p id="heroLine">Your private reading room.</p>
+        <div class="row"><button class="btn gold" id="btnContinue">Continue reading</button></div>
+        <div class="heroStats" id="heroStats"></div>
+        <div id="goalWrap" style="max-width:420px;margin:10px 0 26px"></div>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="sechead"><h2>Browse</h2></div>
+      <div class="row" style="margin-bottom:14px">
+        <input class="in" id="q" placeholder="Search by title, author or category…" style="max-width:340px" oninput="renderCatalogue()">
+        <select class="in" id="fStatus" style="max-width:170px" onchange="renderCatalogue()">
+          <option value="">All statuses</option><option value="reading">Currently reading</option>
+          <option value="want">Want to read</option><option value="completed">Completed</option>
+          <option value="paused">Paused</option><option value="fav">Favourites</option>
+        </select>
+      </div>
+      <div class="row" id="cats" style="margin-bottom:22px"></div>
+      <div id="shelves"></div>
+      <div class="sechead"><h2>Catalogue</h2><span class="tiny" id="catCount"></span></div>
+      <div id="catalogue" class="grid"></div>
+      <div style="height:60px"></div>
+    </div>
+  </section>
+  <section id="s-stats" class="hide"><div class="wrap" id="statsBody"></div></section>
+  <section id="s-vault" class="hide"><div class="wrap" id="vaultBody"></div></section>
+  <section id="s-highlights" class="hide"><div class="wrap" id="hlBody"></div></section>
+  <section id="s-bookmarks" class="hide"><div class="wrap" id="bmBody"></div></section>
+  <section id="s-vocab" class="hide"><div class="wrap" id="vocabBody"></div></section>
+  <section id="s-admin" class="hide"><div class="wrap" id="adminBody"></div></section>
+  <section id="s-setup" class="hide"><div class="wrap" id="setupBody"></div></section>
+</main>
+</div>
+
+<div id="reader" class="hide">
+  <div class="rtop">
+    <button class="btn sm ghost" onclick="closeReader()">← Library</button>
+    <button class="btn sm ghost" id="rTocBtn" onclick="openTOC()">Contents</button>
+    <div class="sp"></div>
+    <div id="rTitle" class="small muted" style="text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw"></div>
+    <div class="sp"></div>
+    <button class="btn sm ghost" onclick="addHighlight()">Highlight</button>
+    <button class="btn sm ghost" onclick="addBookmark()">Bookmark</button>
+    <button class="btn sm ghost" id="rZoomOut" class="hide">A-</button>
+    <button class="btn sm ghost" onclick="openLook()">Aa</button>
+  </div>
+  <div class="rprog"><i id="rProg" style="width:0%"></i></div>
+  <div class="rstage" id="stage"></div>
+  <div class="rbot" id="rbot"></div>
+</div>
+
+<div id="modal" class="hide"></div>
+<div id="drawer" class="hide"></div>
+<div id="wordPanel" class="hide"></div>
+<div id="toast" class="hide toast"></div>
+
+<script>
+/* ============================= CONFIG ============================= */
+const SUPABASE_URL = "https://kfpaijnraxexwyngefvr.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_mH4hppIl5THfItFbW-TtQA_kLtZVc7W";
+const SITE_URL = "https://gamedevarpit.github.io/VELORA/";
+
+const initialHash = window.location.hash || "";
+const isInviteFlow = /type=invite/.test(initialHash);
+const isRecoveryFlow = /type=recovery/.test(initialHash);
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+});
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+const CATS=["Finance & Money","Psychology","Human Behaviour","Self-Development","Mindset & Discipline","Strategy & Decision-Making","Communication","Social Skills","Practical Life Skills","Career & Professional Skills","Technology & AI","Critical Thinking","General Knowledge","Fiction & Novels","Manga & Comics"];
+const ACCENTS=[["#3b4a3a","#8fa07c"],["#4a3326","#c3694a"],["#2f3a4a","#7f93ad"],["#453a22","#d4a94f"],["#43283a","#a97fa0"],["#263f3d","#6ea39a"],["#4a2f2f","#b57a72"],["#333a2a","#9aa86f"]];
+
+/* ============================= HELPERS ============================= */
+const esc=s=>(s??"").toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.classList.remove("hide");clearTimeout(t._x);t._x=setTimeout(()=>t.classList.add("hide"),2600)};
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?h+"h "+m+"m":m+"m"};
+function modal(html){const m=document.getElementById("modal");m.className="ovl";m.innerHTML=`<div class="modal">${html}<button class="btn sm ghost x" onclick="closeModal()">✕</button></div>`;m.onclick=e=>{if(e.target===m)closeModal()}}
+function closeModal(){const m=document.getElementById("modal");m.className="hide";m.innerHTML=""}
+function drawer(html,title){const d=document.getElementById("drawer");d.className="drawer";d.innerHTML=`<div class="row"><h3 style="margin:0;flex:1">${esc(title)}</h3><button class="btn sm ghost" onclick="closeDrawer()">✕</button></div><div style="height:14px"></div>${html}`}
+function closeDrawer(){const d=document.getElementById("drawer");d.className="hide";d.innerHTML=""}
+function toggleMenu(){document.getElementById("menu").classList.toggle("hide")}
+document.addEventListener("click",e=>{const m=document.getElementById("menu");if(m&&!m.classList.contains("hide")&&!e.target.closest("#menu")&&!e.target.closest("#av"))m.classList.add("hide")});
+
+/* ============================= STATE ============================= */
+let ME=null,BOOKS=[],UB={},VOCAB=[],HL=[],BM=[],NOTES=[],SESSIONS=[],GOAL=null,REVIEWS={},MEMBERS=[],INVITES=[];
+let activeCat="";
+
+/* ============================= AUTH SCREENS ============================= */
+function authCard(html){document.getElementById("authCard").innerHTML=html}
+function showSignIn(msg){
+  document.getElementById("auth").classList.remove("hide");document.getElementById("boot").classList.add("hide");
+  authCard(`
+   <label class="lab">Email</label><input class="in" id="aMail" type="email">
+   <label class="lab">Password</label><input class="in" id="aPass" type="password">
+   <div style="height:16px"></div><button class="btn gold" style="width:100%" onclick="doLogin()">Sign in</button>
+   <div style="height:10px"></div><button class="btn ghost small" style="width:100%" onclick="doForgot()">Forgot password</button>
+   <div id="authMsg">${msg?`<div class="msg err">${esc(msg)}</div>`:""}</div>`);
+  document.getElementById("authFoot").textContent="Private & invite-only. Only an administrator can add you.";
+}
+function showSetPassword(kind){
+  document.getElementById("auth").classList.remove("hide");document.getElementById("boot").classList.add("hide");
+  authCard(`
+   <p class="small muted" style="margin:0 0 6px">${kind==='invite'?"Welcome to VELORA. Choose a password to activate your account.":"Set a new password for your account."}</p>
+   ${kind==='invite'?`<label class="lab">Display name</label><input class="in" id="spName" placeholder="Your name">`:""}
+   <label class="lab">New password</label><input class="in" id="spPass" type="password" placeholder="At least 8 characters">
+   <div style="height:16px"></div><button class="btn gold" style="width:100%" onclick="finishSetPassword('${kind}')">Save &amp; continue</button>
+   <div id="authMsg"></div>`);
+  document.getElementById("authFoot").textContent="This link can only be used once.";
+}
+function amsg(t,k){const el=document.getElementById("authMsg");if(el)el.innerHTML=`<div class="msg ${k}">${esc(t)}</div>`}
+async function doLogin(){
+  const email=document.getElementById("aMail").value.trim().toLowerCase();
+  const password=document.getElementById("aPass").value;
+  if(!email||!password)return amsg("Enter your email and password.","err");
+  const{error}=await sb.auth.signInWithPassword({email,password});
+  if(error)return amsg(error.message==="Invalid login credentials"?"Invalid email or password.":error.message,"err");
+}
+async function doForgot(){
+  const email=prompt("Enter your account email:");if(!email)return;
+  const{error}=await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(),{redirectTo:SITE_URL});
+  amsg(error?error.message:"If that email has an account, a reset link has been sent.",error?"err":"ok");
+}
+async function finishSetPassword(kind){
+  const pass=document.getElementById("spPass").value;
+  if(!pass||pass.length<8)return amsg("Password must be at least 8 characters.","err");
+  const payload={password:pass};
+  if(kind==='invite'){const n=document.getElementById("spName").value.trim();if(n)payload.data={display_name:n}}
+  const{error}=await sb.auth.updateUser(payload);
+  if(error)return amsg(error.message,"err");
+  if(kind==='invite'){
+    const nameEl=document.getElementById("spName");
+    const{data:{user}}=await sb.auth.getUser();
+    if(nameEl&&nameEl.value.trim())await sb.from("profiles").update({display_name:nameEl.value.trim()}).eq("id",user.id);
+  }
+  history.replaceState(null,"",window.location.pathname);
+  await bootApp();
+}
+async function doLogout(){await sb.auth.signOut();location.reload()}
+
+/* ============================= BOOT ============================= */
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){document.getElementById("app").classList.add("hide");showSignIn()}
+});
+(async function start(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(session){
+    if(isInviteFlow)return showSetPassword('invite');
+    if(isRecoveryFlow)return showSetPassword('recovery');
+    await bootApp();
+  }else{
+    if(isRecoveryFlow)return showSetPassword('recovery');
+    showSignIn();
+  }
+})();
+
+async function bootApp(){
+  const{data:{user}}=await sb.auth.getUser();
+  if(!user){showSignIn();return}
+  const{data:profile,error}=await sb.from("profiles").select("*").eq("id",user.id).single();
+  if(error||!profile){await sb.auth.signOut();showSignIn("Your account is not fully set up yet. Contact an administrator.");return}
+  if(profile.status!=="active"){await sb.auth.signOut();showSignIn("This account is suspended. Contact an administrator.");return}
+  ME=profile;
+  document.getElementById("auth").classList.add("hide");document.getElementById("boot").classList.add("hide");
+  document.getElementById("app").classList.remove("hide");
+  document.getElementById("av").textContent=(ME.display_name||"M")[0].toUpperCase();
+  document.getElementById("meName").textContent=ME.display_name;
+  document.getElementById("meMail").textContent=ME.email;
+  if(ME.role==="admin")document.getElementById("navAdmin").classList.remove("hide");
+  document.getElementById("lvl").value=(ME.preferences&&ME.preferences.level)||"intermediate";
+  document.getElementById("lvl").onchange=async e=>{
+    const p={...(ME.preferences||{}),level:e.target.value};
+    ME.preferences=p;await sb.from("profiles").update({preferences:p}).eq("id",ME.id);
+  };
+  await Promise.all([loadBooks(),loadUserBooks(),loadVocab(),loadHL(),loadBM(),loadNotes(),loadSessions(),loadGoal(),loadReviews()]);
+  go("library");
+}
+
+/* ============================= DATA LOADERS ============================= */
+async function loadBooks(){const{data,error}=await sb.from("books").select("*").order("created_at",{ascending:false});if(error){toast("Could not load books: "+error.message);BOOKS=[];return}BOOKS=data||[]}
+async function loadUserBooks(){const{data}=await sb.from("user_books").select("*").eq("user_id",ME.id);UB={};(data||[]).forEach(r=>UB[r.book_id]=r)}
+async function loadVocab(){const{data}=await sb.from("vocabulary").select("*").eq("user_id",ME.id).order("created_at",{ascending:false});VOCAB=data||[]}
+async function loadHL(){const{data}=await sb.from("highlights").select("*").eq("user_id",ME.id).order("created_at",{ascending:false});HL=data||[]}
+async function loadBM(){const{data}=await sb.from("bookmarks").select("*").eq("user_id",ME.id).order("created_at",{ascending:false});BM=data||[]}
+async function loadNotes(){const{data}=await sb.from("book_notes").select("*").eq("user_id",ME.id).order("updated_at",{ascending:false});NOTES=data||[]}
+async function loadSessions(){const since=new Date(Date.now()-90*864e5).toISOString();const{data}=await sb.from("reading_sessions").select("*").eq("user_id",ME.id).gte("started_at",since).order("started_at",{ascending:false});SESSIONS=data||[]}
+async function loadGoal(){const{data}=await sb.from("reading_goals").select("*").eq("user_id",ME.id).maybeSingle();GOAL=data||{daily_minutes:20,daily_pages:10,monthly_books:1}}
+async function loadReviews(){const{data}=await sb.from("book_reviews").select("*").eq("user_id",ME.id);REVIEWS={};(data||[]).forEach(r=>REVIEWS[r.book_id]=r)}
+function book(id){return BOOKS.find(b=>b.id===id)}
+function ub(id){return UB[id]||{status:null,progress_percentage:0,current_page:1,is_favourite:false,current_chapter_id:null}}
+
+/* ============================= NAV ============================= */
+function go(s){
+ ["library","stats","vault","highlights","bookmarks","vocab","admin","setup"].forEach(x=>document.getElementById("s-"+x).classList.toggle("hide",x!==s));
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+ document.getElementById("nav").classList.remove("open");
+ ({library:renderLibrary,stats:renderStats,vault:renderVault,highlights:renderHL,bookmarks:renderBM,vocab:renderVocab,admin:renderAdmin,setup:renderSetup}[s])();
+ window.scrollTo({top:0});
+}
+document.getElementById("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.s)};
+document.getElementById("burger").onclick=()=>document.getElementById("nav").classList.toggle("open");
+
+/* ============================= LIBRARY ============================= */
+function accent(i){const a=ACCENTS[i%ACCENTS.length];return`linear-gradient(150deg,${a[0]},${a[1]})`}
+function cover(b,i){
+ const u=UB[b.id];const pct=u?Math.round(u.progress_percentage||0):0;
+ if(b.cover_path)return`<div class="cov photo" style="background-image:url('${esc(b.cover_path)}')">${pct?`<div></div><div class="pbar" style="margin:auto 0 0"><i style="width:${pct}%"></i></div>`:""}</div>`;
+ return`<div class="cov" style="background:${accent(i)}"><div class="ca">${esc((b.category||"").split(" ")[0])}</div><div><div class="ct">${esc(b.title)}</div>${pct?`<div class="pbar"><i style="width:${pct}%"></i></div>`:""}</div></div>`;
+}
+function bcard(b,i){return`<div class="bk" onclick="openBook('${b.id}')">${cover(b,i)}<h4>${esc(b.title)}</h4><div class="by">${esc(b.author)}</div></div>`}
+function streak(){const days=new Set(SESSIONS.map(s=>s.started_at.slice(0,10)));let n=0,d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(days.has(k)){n++;d.setDate(d.getDate()-1)}else{if(n===0&&k===today()){d.setDate(d.getDate()-1);continue}break}}return n}
+function todayMinutes(){return Math.round(SESSIONS.filter(s=>s.started_at.slice(0,10)===today()).reduce((a,s)=>a+s.duration_seconds,0)/60)}
+function lastRead(){const e=Object.values(UB).filter(v=>v.last_read_at).sort((a,b)=>new Date(b.last_read_at)-new Date(a.last_read_at));return e[0]}
+function renderLibrary(){
+ const h=new Date().getHours();
+ document.getElementById("heroHi").textContent=(h<12?"Good morning, ":h<17?"Good afternoon, ":"Good evening, ")+ME.display_name+".";
+ const reading=Object.values(UB).filter(v=>v.status==="reading").length;
+ const done=Object.values(UB).filter(v=>v.status==="completed").length;
+ const mins=SESSIONS.reduce((a,s)=>a+s.duration_seconds,0);
+ document.getElementById("heroStats").innerHTML=[[reading,"Currently reading"],[done,"Completed"],[fmt(mins),"Reading time (90d)"],[VOCAB.length,"Words saved"],[streak()+"d","Streak"]]
+  .map(x=>`<div class="hs"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+ const last=lastRead();
+ const bc=document.getElementById("btnContinue");
+ if(last){const b=book(last.book_id);if(b){bc.textContent="Continue: "+b.title;bc.onclick=()=>openReader(b.id)}}
+ else{bc.textContent="Browse the library";bc.onclick=()=>window.scrollTo({top:400,behavior:"smooth"})}
+ const t=todayMinutes(),g=GOAL.daily_minutes||20,pc=Math.min(100,Math.round(t/g*100));
+ document.getElementById("goalWrap").innerHTML=`<div class="tiny" style="margin-bottom:6px">Daily goal · ${t} of ${g} min</div><div class="pbar" style="height:6px;background:#2a2420"><i style="width:${pc}%"></i></div>`;
+ document.getElementById("cats").innerHTML=`<span class="chip ${activeCat?"":"on"}" onclick="setCat('')">All</span>`+
+  CATS.filter(c=>BOOKS.some(b=>b.category===c)).map(c=>`<span class="chip ${activeCat===c?"on":""}" onclick="setCat('${c.replace(/'/g,"\\'")}')">${esc(c)}</span>`).join("");
+ renderShelves();renderCatalogue();
+}
+function setCat(c){activeCat=c;renderLibrary()}
+function shelfOf(st){return BOOKS.map((b,i)=>[b,i]).filter(([b])=>{const u=UB[b.id];if(!u)return false;return st==="fav"?u.is_favourite:u.status===st})}
+function renderShelves(){
+ const rows=[["reading","Currently reading"],["want","Want to read"],["completed","Completed"],["paused","Paused"],["fav","Favourites"]];
+ let html="";
+ rows.forEach(([k,label])=>{const items=shelfOf(k);if(!items.length)return;html+=`<div class="sechead"><h2>${label}</h2><span class="tiny">${items.length}</span></div><div class="shelf">${items.map(([b,i])=>bcard(b,i)).join("")}</div>`});
+ if(!Object.keys(UB).length)html=`<div class="empty" style="margin-top:24px">Your shelves are empty. Open a book below and add it to a shelf.</div>`+html;
+ document.getElementById("shelves").innerHTML=html;
+}
+function renderCatalogue(){
+ const q=(document.getElementById("q").value||"").toLowerCase().trim();
+ const st=document.getElementById("fStatus").value;
+ let list=BOOKS.map((b,i)=>[b,i]);
+ if(activeCat)list=list.filter(([b])=>b.category===activeCat);
+ if(q)list=list.filter(([b])=>(b.title+" "+b.author+" "+b.category).toLowerCase().includes(q));
+ if(st)list=list.filter(([b])=>{const u=UB[b.id];if(!u)return false;return st==="fav"?u.is_favourite:u.status===st});
+ document.getElementById("catCount").textContent=list.length+" books";
+ document.getElementById("catalogue").innerHTML=list.length?list.map(([b,i])=>bcard(b,i)).join(""):`<div class="empty" style="grid-column:1/-1">No books match that search.</div>`;
+}
+
+/* ============================= BOOK DETAIL ============================= */
+async function openBook(id){
+ const b=book(id),i=BOOKS.indexOf(b),u=ub(id);const r=REVIEWS[id]||{rating:0,review:""};
+ let readable=b.content_type==="chapters"?"has chapters, checking…":true;
+ let chCount=0;
+ if(b.content_type==="chapters"){const{data}=await sb.from("chapters").select("id").eq("book_id",id);chCount=(data||[]).length}
+ const canRead=b.content_type==="pdf"?!!b.pdf_path:b.content_type==="external_link"?!!b.external_url:chCount>0;
+ modal(`<div style="display:flex;gap:22px;flex-wrap:wrap">
+  <div style="width:160px;flex:none">${cover(b,i)}</div>
+  <div style="flex:1;min-width:230px">
+    <div class="tiny">${esc(b.category)} · ${esc(b.language||"English")}</div>
+    <h2 style="margin:6px 0 3px">${esc(b.title)}</h2>
+    <div class="muted small" style="margin-bottom:12px">${esc(b.author)}</div>
+    <p class="small" style="line-height:1.65;color:var(--ink2)">${esc(b.description||"")}</p>
+    ${canRead?`<div class="tiny">${b.content_type==="pdf"?(b.total_pages?b.total_pages+" pages":"PDF"):b.content_type==="external_link"?"External link":chCount+" chapters"} · ${Math.round(u.progress_percentage||0)}% read</div>`
+      :`<div class="msg">No content uploaded yet. An administrator needs to add a PDF, link or chapters before this book can be read.</div>`}
+    <div class="row" style="margin-top:16px">
+      ${canRead?`<button class="btn gold" onclick="closeModal();openReader('${id}')">${u.last_read_at?"Resume reading":"Start reading"}</button>`:""}
+      <button class="btn sm" onclick="setStatus('${id}','reading')">Currently reading</button>
+      <button class="btn sm" onclick="setStatus('${id}','want')">Want to read</button>
+      <button class="btn sm" onclick="setStatus('${id}','paused')">Paused</button>
+      <button class="btn sm" onclick="setStatus('${id}','completed')">Completed</button>
+      <button class="btn sm" onclick="toggleFav('${id}')">${u.is_favourite?"★ Favourite":"☆ Favourite"}</button>
+    </div>
+    <div class="divider" style="margin:20px 0"></div>
+    <div class="tiny">My private review</div>
+    <div class="row" style="margin:8px 0">${[1,2,3,4,5].map(n=>`<span class="chip ${r.rating>=n?"on":""}" onclick="rate('${id}',${n})">★ ${n}</span>`).join("")}</div>
+    <textarea class="in" id="rvText" rows="3" placeholder="What did this book change for you?">${esc(r.review||"")}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn sm" onclick="saveReview('${id}')">Save review</button><span class="tiny">Visibility: private</span></div>
+  </div></div>`);
+}
+async function setStatus(id,st){
+ const existing=UB[id];const patch={user_id:ME.id,book_id:id,status:st,updated_at:new Date().toISOString()};
+ if(st==="reading"&&!(existing&&existing.started_at))patch.started_at=new Date().toISOString();
+ if(st==="completed"){patch.completed_at=new Date().toISOString();patch.progress_percentage=100}
+ const{data,error}=await sb.from("user_books").upsert(patch,{onConflict:"user_id,book_id"}).select().single();
+ if(error){toast(error.message);return}
+ UB[id]={...existing,...data};toast("Moved to "+st);openBook(id);renderLibrary();
+}
+async function toggleFav(id){
+ const existing=UB[id]||{};const patch={user_id:ME.id,book_id:id,is_favourite:!existing.is_favourite};
+ const{data,error}=await sb.from("user_books").upsert(patch,{onConflict:"user_id,book_id"}).select().single();
+ if(error){toast(error.message);return}
+ UB[id]={...existing,...data};openBook(id);renderLibrary();
+}
+async function rate(id,n){
+ const payload={user_id:ME.id,book_id:id,rating:n,review:(REVIEWS[id]||{}).review||""};
+ const{data,error}=await sb.from("book_reviews").upsert(payload,{onConflict:"user_id,book_id"}).select().single();
+ if(error){toast(error.message);return}REVIEWS[id]=data;openBook(id);
+}
+async function saveReview(id){
+ const review=document.getElementById("rvText").value;
+ const payload={user_id:ME.id,book_id:id,rating:(REVIEWS[id]||{}).rating||0,review};
+ const{data,error}=await sb.from("book_reviews").upsert(payload,{onConflict:"user_id,book_id"}).select().single();
+ if(error){toast(error.message);return}REVIEWS[id]=data;toast("Review saved");
+}
+
+/* ============================= READER ============================= */
+let R={id:null,mode:null,chapters:[],chIdx:0,page:0,pages:[],pdfDoc:null,pdfPage:1,pdfTotal:1,pdfScale:1.3};
+
+
+async function openReader(id){
+ const b=book(id);
+ document.getElementById("reader").classList.remove("hide");
+ R.id=id;R.mode=b.content_type;
+ document.getElementById("rTitle").textContent=b.title;
+ const u=ub(id);
+ if(!u.status){await setStatus(id,"reading")}
+ startSession(id);
+ if(b.content_type==="chapters"){
+  const{data}=await sb.from("chapters").select("*").eq("book_id",id).order("chapter_order");
+  R.chapters=data||[];
+  if(!R.chapters.length){toast("No chapters in this book yet.");closeReader();return}
+  R.chIdx=0;R.page=0;
+  R.chapters.forEach((c,i)=>{if(c.id===u.current_chapter_id)R.chIdx=i});
+  buildChapter();
+  renderReaderBottomChapters();
+ }else if(b.content_type==="pdf"){
+  if(!b.pdf_path){toast("No PDF uploaded for this book yet.");closeReader();return}
+  document.getElementById("stage").innerHTML=`<div style="color:#eee;margin:auto"><div class="spin"></div></div>`;
+  const{data:signed,error}=await sb.storage.from("book-files").createSignedUrl(b.pdf_path,3600);
+  if(error){toast("Could not open PDF: "+error.message);closeReader();return}
+  try{
+   R.pdfDoc=await pdfjsLib.getDocument(signed.signedUrl).promise;
+   R.pdfTotal=R.pdfDoc.numPages;
+   R.pdfPage=Math.min(R.pdfTotal,Math.max(1,u.current_page||1));
+   await renderPdfPage();
+   renderReaderBottomPdf();
+  }catch(e){toast("This PDF could not be opened.");closeReader()}
+ }else if(b.content_type==="external_link"){
+  window.open(b.external_url,"_blank");
+  toast("Opened in a new tab. Reading progress is not tracked for external links.");
+  closeReader();
+ }
+}
+function closeReader(){endSession();document.getElementById("reader").classList.add("hide");closeDrawer();closeWord();R={id:null,mode:null,chapters:[],chIdx:0,page:0,pages:[],pdfDoc:null,pdfPage:1,pdfTotal:1,pdfScale:1.3};go("library")}
+
+/* ---- chapter (text) reader ---- */
+function wordsPerPage(){return 230}
+function paginate(text){const paras=text.split("\n\n");const per=wordsPerPage();let pages=[],cur=[],n=0;
+ paras.forEach(p=>{const w=p.split(/\s+/).length;if(n+w>per&&cur.length){pages.push(cur);cur=[];n=0}cur.push(p);n+=w});
+ if(cur.length)pages.push(cur);return pages.length?pages:[[""]]}
+function wrapWords(p){return esc(p).split(/(\s+)/).map(t=>/\S/.test(t)?`<span class="w">${t}</span>`:t).join("")}
+function buildChapter(){
+ const ch=R.chapters[R.chIdx];R.pages=paginate(ch.content);
+ if(R.page>=R.pages.length)R.page=R.pages.length-1;if(R.page<0)R.page=0;
+ document.getElementById("rTitle").textContent=book(R.id).title+" · "+ch.title;
+ const body=R.pages[R.page].map(p=>`<p>${wrapWords(p)}</p>`).join("");
+ document.getElementById("stage").innerHTML=`<div class="paper">${R.page===0?`<h3>${esc(ch.title)}</h3>`:""}${body}<div class="pn">${R.page+1} / ${R.pages.length}</div></div>`;
+ const pct=Math.round(((R.chIdx+(R.page+1)/R.pages.length)/R.chapters.length)*100);
+ document.getElementById("rProg").style.width=pct+"%";
+ updateProgress({current_chapter_id:ch.id,current_page:R.page+1,progress_percentage:pct});
+ paintHighlights(ch.id);
+}
+function paintHighlights(chapterId){
+ const hs=HL.filter(h=>h.book_id===R.id&&h.chapter_id===chapterId);
+ if(!hs.length)return;
+ document.querySelectorAll("#stage .paper p").forEach(p=>{hs.forEach(h=>{const t=(h.selected_text||"").trim();if(t.length>3&&p.textContent.includes(t)){p.innerHTML=p.innerHTML.replace(t,`<mark class="hl">${t}</mark>`)}})});
+}
+function turnChapter(d){
+ if(d>0&&R.page+1>=R.pages.length){if(R.chIdx<R.chapters.length-1){R.chIdx++;R.page=0}else{toast("End of book.");return}}
+ else if(d<0&&R.page-1<0){if(R.chIdx>0){R.chIdx--;R.page=99}else{return}}
+ else R.page+=d;
+ buildChapter();document.getElementById("stage").scrollTop=0;
+}
+function renderReaderBottomChapters(){
+ document.getElementById("rbot").innerHTML=`
+  <button class="btn sm" onclick="if(R.chIdx>0){R.chIdx--;R.page=0;buildChapter()}else toast('First chapter.')">⟪ Chapter</button>
+  <button class="btn sm" onclick="turnChapter(-1)">‹ Prev</button>
+  <span id="rPage" class="small muted" style="min-width:150px;text-align:center"></span>
+  <button class="btn sm" onclick="turnChapter(1)">Next ›</button>
+  <button class="btn sm" onclick="if(R.chIdx<R.chapters.length-1){R.chIdx++;R.page=0;buildChapter()}else toast('Last chapter.')">Chapter ⟫</button>`;
+}
+function openTOC(){
+ if(R.mode!=="chapters"){toast("Contents are only available for chapter-based books.");return}
+ drawer(R.chapters.map((c,i)=>`<div class="item" style="cursor:pointer" onclick="R.chIdx=${i};R.page=0;buildChapter();closeDrawer()"><div>${esc(c.title)}${i===R.chIdx?" · reading now":""}</div></div>`).join(""),"Contents");
+}
+
+/* ---- PDF reader ---- */
+async function renderPdfPage(){
+ const page=await R.pdfDoc.getPage(R.pdfPage);
+ const viewport=page.getViewport({scale:R.pdfScale});
+ const canvas=document.createElement("canvas");canvas.width=viewport.width;canvas.height=viewport.height;
+ const ctx=canvas.getContext("2d");
+ await page.render({canvasContext:ctx,viewport}).promise;
+ const wrap=document.createElement("div");wrap.className="pdfwrap";wrap.style.width=viewport.width+"px";wrap.style.height=viewport.height+"px";
+ wrap.appendChild(canvas);
+ const textLayer=document.createElement("div");textLayer.className="textLayer";textLayer.style.width=viewport.width+"px";textLayer.style.height=viewport.height+"px";
+ wrap.appendChild(textLayer);
+ const stage=document.getElementById("stage");stage.innerHTML="";stage.appendChild(wrap);
+ try{
+  const tc=await page.getTextContent();
+  tc.items.forEach(item=>{
+   const tx=pdfjsLib.Util.transform(viewport.transform,item.transform);
+   const fontHeight=Math.hypot(tx[2],tx[3]);
+   const span=document.createElement("span");span.textContent=item.str;
+   span.style.left=tx[4]+"px";span.style.top=(tx[5]-fontHeight)+"px";span.style.fontSize=fontHeight+"px";
+   textLayer.appendChild(span);
+  });
+ }catch(e){}
+ const pct=Math.round((R.pdfPage/R.pdfTotal)*100);
+ document.getElementById("rProg").style.width=pct+"%";
+ const pageLabel=document.getElementById("rPage");if(pageLabel)pageLabel.textContent=`Page ${R.pdfPage} / ${R.pdfTotal}`;
+ updateProgress({current_page:R.pdfPage,progress_percentage:pct});
+}
+function turnPdf(d){
+ const np=R.pdfPage+d;if(np<1||np>R.pdfTotal)return;
+ R.pdfPage=np;renderPdfPage();
+}
+function renderReaderBottomPdf(){
+ document.getElementById("rbot").innerHTML=`
+  <button class="btn sm" onclick="turnPdf(-1)">‹ Prev</button>
+  <input class="in" id="pdfGo" style="width:70px;text-align:center" value="${R.pdfPage}" onkeydown="if(event.key==='Enter')goPdfPage()">
+  <span id="rPage" class="small muted">/ ${R.pdfTotal}</span>
+  <button class="btn sm" onclick="turnPdf(1)">Next ›</button>
+  <button class="btn sm" onclick="R.pdfScale=Math.max(0.7,R.pdfScale-0.15);renderPdfPage()">A-</button>
+  <button class="btn sm" onclick="R.pdfScale=Math.min(2.4,R.pdfScale+0.15);renderPdfPage()">A+</button>`;
+}
+function goPdfPage(){const v=parseInt(document.getElementById("pdfGo").value);if(v>=1&&v<=R.pdfTotal){R.pdfPage=v;renderPdfPage()}}
+
+async function updateProgress(fields){
+ if(!R.id)return;
+ const patch={user_id:ME.id,book_id:R.id,last_read_at:new Date().toISOString(),...fields};
+ const{data,error}=await sb.from("user_books").upsert(patch,{onConflict:"user_id,book_id"}).select().single();
+ if(!error)UB[R.id]={...(UB[R.id]||{}),...data};
+}
+
+document.addEventListener("keydown",e=>{
+ if(document.getElementById("reader").classList.contains("hide"))return;
+ if(e.key==="ArrowRight"){R.mode==="pdf"?turnPdf(1):turnChapter(1)}
+ if(e.key==="ArrowLeft"){R.mode==="pdf"?turnPdf(-1):turnChapter(-1)}
+ if(e.key==="Escape"){closeWord();closeDrawer()}
+});
+let tx0=0;
+document.getElementById("stage").addEventListener("touchstart",e=>tx0=e.changedTouches[0].clientX,{passive:true});
+document.getElementById("stage").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>60){R.mode==="pdf"?turnPdf(d<0?1:-1):turnChapter(d<0?1:-1)}},{passive:true});
+document.getElementById("stage").addEventListener("click",e=>{
+ const w=e.target.closest(".w");
+ if(!w||R.mode!=="chapters")return;
+ explain(w.textContent.replace(/[^A-Za-z'-]/g,""));
+});
+/* PDF: select a single word with mouse or finger to get its meaning */
+function pdfSelection(){
+ if(R.mode!=="pdf")return;
+ const t=(window.getSelection()+"").trim();
+ if(/^[A-Za-z][A-Za-z'-]{1,30}$/.test(t))explain(t);
+}
+document.getElementById("stage").addEventListener("mouseup",()=>setTimeout(pdfSelection,10));
+document.getElementById("stage").addEventListener("touchend",()=>setTimeout(pdfSelection,350),{passive:true});
+
+/* ---- highlights and bookmarks from the reader ---- */
+function currentChapterId(){return R.mode==="chapters"&&R.chapters[R.chIdx]?R.chapters[R.chIdx].id:null}
+function currentPageNo(){return R.mode==="pdf"?R.pdfPage:R.page+1}
+async function addHighlight(){
+ const t=(window.getSelection()+"").trim();
+ if(!t){toast("Select some text first, then press Highlight.");return}
+ const row={user_id:ME.id,book_id:R.id,chapter_id:currentChapterId(),page_number:currentPageNo(),selected_text:t.slice(0,1500),reading_position:{page:currentPageNo()},colour:"gold",note:""};
+ const{data,error}=await sb.from("highlights").insert(row).select().single();
+ if(error){toast("Could not save highlight: "+error.message);return}
+ HL.unshift(data);toast("Highlight saved");
+ if(R.mode==="chapters")paintHighlights(row.chapter_id);
+}
+async function addBookmark(){
+ let preview="";
+ if(R.mode==="chapters"&&R.pages[R.page])preview=R.pages[R.page].join(" ").slice(0,110);
+ else preview="Page "+R.pdfPage;
+ const row={user_id:ME.id,book_id:R.id,chapter_id:currentChapterId(),page_number:currentPageNo(),reading_position:{page:currentPageNo()},text_preview:preview};
+ const{data,error}=await sb.from("bookmarks").insert(row).select().single();
+ if(error){toast("Could not save bookmark: "+error.message);return}
+ BM.unshift(data);toast("Bookmark saved at page "+currentPageNo());
+}
+async function openAt(bookId,chapterId,page){
+ const b=book(bookId);if(!b){toast("That book is no longer available.");return}
+ UB[bookId]={...ub(bookId),current_chapter_id:chapterId||null,current_page:page||1};
+ await openReader(bookId);
+ if(R.mode==="chapters"&&page){R.page=Math.max(0,page-1);buildChapter()}
+}
+
+/* reader-safe version: do not pop the book dialog over the reader */
+async function setStatus(id,st){
+ const existing=UB[id];const patch={user_id:ME.id,book_id:id,status:st,updated_at:new Date().toISOString()};
+ if(st==="reading"&&!(existing&&existing.started_at))patch.started_at=new Date().toISOString();
+ if(st==="completed"){patch.completed_at=new Date().toISOString();patch.progress_percentage=100}
+ const{data,error}=await sb.from("user_books").upsert(patch,{onConflict:"user_id,book_id"}).select().single();
+ if(error){toast(error.message);return}
+ UB[id]={...existing,...data};
+ if(document.getElementById("reader").classList.contains("hide")){toast("Moved to "+st);openBook(id);renderLibrary()}
+}
+
+/* ---- Look (reader preferences, saved to your profile) ---- */
+function prefs(){return Object.assign({theme:"ivory",size:18.5,level:"intermediate"},ME.preferences||{})}
+function applyPref(){
+ const p=prefs();
+ const th={ivory:["#f6efe2","#2c2620"],white:["#ffffff","#22201e"],sepia:["#eadbc0","#3b3020"],night:["#1d1a17","#d6ccbe"]}[p.theme]||["#f6efe2","#2c2620"];
+ let st=document.getElementById("prefStyle");
+ if(!st){st=document.createElement("style");st.id="prefStyle";document.head.appendChild(st)}
+ st.textContent=`.paper{background:${th[0]};color:${th[1]}}.paper h3{color:${th[1]}}.paper p{font-size:${p.size}px}`;
+}
+const _openReaderBase=openReader;
+openReader=async function(id){applyPref();return _openReaderBase(id)};
+async function setPref(k,v){
+ ME.preferences={...(ME.preferences||{}),[k]:v};applyPref();
+ const{error}=await sb.from("profiles").update({preferences:ME.preferences}).eq("id",ME.id);
+ if(error)toast("Could not save preference: "+error.message);
+ if(k==="theme")openLook();
+ if(k==="level")document.getElementById("lvl").value=v;
+}
+function openLook(){
+ const p=prefs();
+ drawer(`
+ <label class="lab">Reader paper (text books)</label>
+ <div class="row">${["ivory","white","sepia","night"].map(t=>`<span class="chip ${p.theme===t?"on":""}" onclick="setPref('theme','${t}')">${t}</span>`).join("")}</div>
+ <label class="lab">Text size · ${p.size}px</label>
+ <input type="range" min="15" max="26" step="0.5" value="${p.size}" style="width:100%" onchange="setPref('size',+this.value);openLook()">
+ <label class="lab">Explain level</label>
+ <div class="row">${["beginner","intermediate","advanced"].map(l=>`<span class="chip ${p.level===l?"on":""}" onclick="setPref('level','${l}');openLook()">${l}</span>`).join("")}</div>
+ <p class="tiny" style="margin-top:20px;line-height:1.7">Saved to your profile, so it follows you to every device. For PDF books use A- / A+ at the bottom to zoom.</p>`,"Look");
+}
+
+/* ============================= WORD EXPLANATION ============================= */
+let W={word:"",data:null};
+function closeWord(){const p=document.getElementById("wordPanel");p.className="hide";p.innerHTML=""}
+function say(w){try{const u=new SpeechSynthesisUtterance(w);u.lang="en-GB";speechSynthesis.speak(u)}catch(e){toast("Speech is not available in this browser.")}}
+async function explain(word){
+ word=(word||"").trim();if(!word||word.length<2)return;
+ const lvl=prefs().level;W={word,data:null};
+ const p=document.getElementById("wordPanel");p.className="wordpanel";
+ p.innerHTML=`<div class="row"><div class="serif" style="font-size:22px;color:var(--gold);flex:1">${esc(word)}</div><button class="btn sm ghost" onclick="closeWord()">✕</button></div><div style="padding:16px"><div class="spin"></div></div>`;
+ let d=null,err="";
+ try{
+  const{data,error}=await sb.functions.invoke("explain",{body:{text:word,type:"word",level:lvl}});
+  if(error)throw error;
+  if(!data||data.error)throw new Error((data&&data.error)||"No answer");
+  d=data;
+ }catch(e){err="The explanation service is not configured yet, so no meaning could be fetched. You can still save the word and write the meaning yourself."}
+ W.data=d;
+ const body=d?`
+  <div class="kv"><b>Meaning</b><div>${esc(d.simple_meaning||"")}</div></div>
+  <div class="kv"><b>Hinglish</b><div>${esc(d.hinglish_meaning||"")}</div></div>
+  <div class="kv"><b>Example</b><div class="quote">${esc(d.example_sentence||"")}</div></div>
+  <div class="kv"><b>IPA</b><div>${esc(d.ipa||"")}</div></div>
+  <div class="kv"><b>Synonyms</b><div>${esc(Array.isArray(d.synonyms)?d.synonyms.join(", "):(d.synonyms||""))}</div></div>`
+ :`<div class="msg err">${esc(err)}</div>
+   <label class="lab">Meaning (your own)</label><input class="in" id="mySimple">
+   <label class="lab">Hinglish</label><input class="in" id="myHing">`;
+ p.innerHTML=`<div class="row"><div class="serif" style="font-size:22px;color:var(--gold);flex:1">${esc(word)}</div>
+  <button class="btn sm ghost" onclick="say('${esc(word)}')">Say it</button>
+  <button class="btn sm ghost" onclick="closeWord()">✕</button></div><div style="height:8px"></div>${body}
+  <div class="row" style="margin-top:14px"><button class="btn gold sm" onclick="saveWord()">Save to My Vocabulary</button><span class="tiny">Level: ${esc(lvl)}</span></div>`;
+}
+async function saveWord(){
+ const word=W.word,d=W.data;
+ const syn=d?(Array.isArray(d.synonyms)?d.synonyms.join(", "):(d.synonyms||"")):"";
+ const row={user_id:ME.id,book_id:R.id||null,chapter_id:currentChapterId(),source_page:R.id?currentPageNo():null,word:word.toLowerCase(),
+  simple_meaning:d?d.simple_meaning:((document.getElementById("mySimple")||{}).value||""),
+  hinglish_meaning:d?d.hinglish_meaning:((document.getElementById("myHing")||{}).value||""),
+  example_sentence:d?(d.example_sentence||""):"",ipa:d?(d.ipa||""):"",synonyms:syn,pronunciation:word};
+ const{data,error}=await sb.from("vocabulary").insert(row).select().single();
+ if(error){toast(error.code==="23505"?"Already in your vocabulary.":"Could not save: "+error.message);return}
+ VOCAB.unshift(data);closeWord();toast("Saved to My Vocabulary");
+}
+
+/* ============================= SESSIONS ============================= */
+let session=null;
+function curPos(){return R.mode==="pdf"?R.pdfPage:1}
+function startSession(id){endSession();session={book_id:id,started:Date.now(),startPos:curPos(),mode:R.mode}}
+async function endSession(){
+ if(!session)return;
+ const s=session;session=null;
+ const dur=Math.round((Date.now()-s.started)/1000);
+ if(dur<20||dur>21600)return;
+ const endPos=curPos();
+ const row={user_id:ME.id,book_id:s.book_id,started_at:new Date(s.started).toISOString(),ended_at:new Date().toISOString(),duration_seconds:dur,
+  start_page:s.mode==="pdf"?s.startPos:null,end_page:s.mode==="pdf"?endPos:null,pages_read:s.mode==="pdf"?Math.abs(endPos-s.startPos):0};
+ const{data,error}=await sb.from("reading_sessions").insert(row).select().single();
+ if(!error&&data)SESSIONS.unshift(data);
+}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)endSession();
+ else if(R.id&&!document.getElementById("reader").classList.contains("hide"))startSession(R.id);
+});
+window.addEventListener("pagehide",()=>{endSession()});
+
+/* ============================= STATS ============================= */
+function renderStats(){
+ const tot=SESSIONS.reduce((a,s)=>a+s.duration_seconds,0);
+ const pages=SESSIONS.reduce((a,s)=>a+(s.pages_read||0),0);
+ const done=Object.values(UB).filter(v=>v.status==="completed").length;
+ const reading=Object.values(UB).filter(v=>v.status==="reading").length;
+ const learned=VOCAB.filter(v=>v.learned).length;
+ const dayMin=k=>SESSIONS.filter(s=>s.started_at.slice(0,10)===k).reduce((a,s)=>a+s.duration_seconds,0)/60;
+ let labels=[];
+ for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);labels.push([k,Math.round(dayMin(k))])}
+ const mx=Math.max(10,...labels.map(l=>l[1]));
+ const bars=labels.map(l=>`<div style="height:${Math.max(2,l[1]/mx*100)}%" title="${l[1]} min on ${l[0]}"><span>${l[0].slice(8)}</span></div>`).join("");
+ let heat="";
+ for(let i=83;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);const m=dayMin(k);
+  const bg=m===0?"#241f1b":m<10?"#4a3c1f":m<25?"#7c6227":m<45?"#a9832f":"#d4a94f";
+  heat+=`<i style="width:13px;height:13px;border-radius:3px;display:block;background:${bg}" title="${k}: ${Math.round(m)} min"></i>`}
+ const wk=SESSIONS.filter(s=>Date.now()-new Date(s.started_at)<7*864e5);
+ const wkMin=Math.round(wk.reduce((a,s)=>a+s.duration_seconds,0)/60);
+ const wkVocab=VOCAB.filter(v=>Date.now()-new Date(v.created_at)<7*864e5).length;
+ const g=GOAL.daily_minutes||20;
+ document.getElementById("statsBody").innerHTML=`
+ <div class="sechead"><h2>Your reading</h2><span class="tiny">Only your own activity · last 90 days</span></div>
+ <div class="stats">${[[done,"Books completed"],[reading,"Currently reading"],[SESSIONS.length,"Reading sessions"],[fmt(tot),"Reading time"],[pages,"Pages read (PDF)"],[streak()+" days","Streak"],[VOCAB.length,"Words saved"],[learned,"Words learned"]]
+  .map(x=>`<div class="card stat"><b>${x[0]}</b><span class="tiny">${x[1]}</span></div>`).join("")}</div>
+ <div class="sechead"><h2>Daily reading time</h2><span class="tiny">last 14 days, minutes</span></div>
+ <div class="card"><div class="bars">${bars}</div><div style="height:16px"></div></div>
+ <div class="sechead"><h2>Reading activity</h2><span class="tiny">last 12 weeks</span></div>
+ <div class="card"><div style="display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;gap:4px;overflow-x:auto;padding-bottom:6px">${heat}</div></div>
+ <div class="sechead"><h2>This week</h2></div>
+ <div class="card"><div class="row" style="gap:34px">
+  <div class="hs"><b>${wkMin}m</b><span>Reading time</span></div>
+  <div class="hs"><b>${wk.reduce((a,s)=>a+(s.pages_read||0),0)}</b><span>Pages</span></div>
+  <div class="hs"><b>${wkVocab}</b><span>New words</span></div>
+  <div class="hs"><b>${Math.min(100,Math.round(wkMin/(g*7)*100))}%</b><span>Goal progress</span></div></div></div>
+ <div class="sechead"><h2>Reading goals</h2></div>
+ <div class="card"><div class="row">
+  <label class="lab" style="margin:0">Minutes/day</label><input class="in" id="gMin" type="number" min="5" max="240" value="${GOAL.daily_minutes}" style="max-width:110px">
+  <label class="lab" style="margin:0">Pages/day</label><input class="in" id="gPg" type="number" min="1" max="200" value="${GOAL.daily_pages}" style="max-width:110px">
+  <label class="lab" style="margin:0">Books/month</label><input class="in" id="gBk" type="number" min="0" max="20" value="${GOAL.monthly_books}" style="max-width:110px">
+  <button class="btn sm gold" onclick="saveGoal()">Save goals</button></div>
+  <div class="tiny" style="margin-top:12px">Today: ${todayMinutes()} of ${g} minutes.</div></div>
+ <div style="height:60px"></div>`;
+}
+async function saveGoal(){
+ const row={user_id:ME.id,daily_minutes:+document.getElementById("gMin").value||20,daily_pages:+document.getElementById("gPg").value||10,monthly_books:+document.getElementById("gBk").value||1,updated_at:new Date().toISOString()};
+ const{data,error}=await sb.from("reading_goals").upsert(row,{onConflict:"user_id"}).select().single();
+ if(error){toast("Could not save goals: "+error.message);return}
+ GOAL=data;toast("Goals saved");renderStats();
+}
+
+/* ============================= VAULT ============================= */
+function renderVault(){
+ const wotd=VOCAB.length?VOCAB[new Date().getDate()%VOCAB.length]:null;
+ const recent=SESSIONS.slice(0,5);
+ document.getElementById("vaultBody").innerHTML=`
+ <div class="sechead"><h2>The Vault</h2><span class="tiny">Private to ${esc(ME.display_name)}</span></div>
+ <p class="muted small" style="max-width:640px;margin-top:-6px">Notes you write, a word from your own collection, and your recent activity. Other members cannot open this, and the database enforces it.</p>
+ ${wotd?`<div class="card" style="margin:18px 0;border-color:#4a3c1f"><div class="tiny">Word of the day</div>
+  <div class="serif" style="font-size:26px;color:var(--gold);margin:6px 0">${esc(wotd.word)}</div>
+  <div class="small">${esc(wotd.simple_meaning||"No meaning saved yet.")}</div>
+  <div class="small muted" style="margin-top:4px">${esc(wotd.hinglish_meaning||"")}</div>
+  <div class="row" style="margin-top:12px"><button class="btn sm" onclick="say('${esc(wotd.word)}')">Say it</button><button class="btn sm" onclick="go('vocab')">Open vocabulary</button></div></div>`:""}
+ <div class="sechead"><h2>Notes</h2><button class="btn sm gold" onclick="newNote()">New note</button></div>
+ <div id="noteList"></div>
+ <div class="sechead"><h2>Recent activity</h2></div>
+ ${recent.length?`<div class="list">${recent.map(s=>`<div class="item"><div><div class="small">${esc((book(s.book_id)||{}).title||"Unknown book")}</div><div class="tiny">${new Date(s.started_at).toLocaleString()} · ${fmt(s.duration_seconds)}${s.pages_read?" · "+s.pages_read+" pages":""}</div></div></div>`).join("")}</div>`
+  :`<div class="empty">No reading sessions yet. Read for at least 20 seconds and one will appear.</div>`}
+ <div style="height:60px"></div>`;
+ renderNotes();
+}
+function renderNotes(){
+ const el=document.getElementById("noteList");if(!el)return;
+ if(!NOTES.length){el.innerHTML=`<div class="empty">No notes yet. Write your first one.</div>`;return}
+ el.innerHTML=`<div class="list">${NOTES.map(n=>`<div class="item"><div style="flex:1">
+  <div class="serif" style="font-size:16px">${esc(n.title||"Untitled note")}</div>
+  <div class="small" style="color:var(--ink2);margin:5px 0;white-space:pre-wrap">${esc(n.content)}</div>
+  <div class="tiny">${n.book_id?esc((book(n.book_id)||{}).title||""):"General"} · updated ${new Date(n.updated_at).toLocaleDateString()}</div></div>
+  <div class="row" style="gap:6px"><button class="btn sm ghost" onclick="newNote('${n.id}')">Edit</button><button class="btn sm danger" onclick="delNote('${n.id}')">Delete</button></div></div>`).join("")}</div>`;
+}
+function newNote(id){
+ const n=NOTES.find(x=>x.id===id)||{title:"",content:"",book_id:""};
+ modal(`<h2 style="margin:0 0 4px">${id?"Edit note":"New note"}</h2>
+ <label class="lab">Title</label><input class="in" id="nTitle" value="${esc(n.title)}">
+ <label class="lab">Book (optional)</label><select class="in" id="nBook"><option value="">General note</option>${BOOKS.map(b=>`<option value="${b.id}" ${n.book_id===b.id?"selected":""}>${esc(b.title)}</option>`).join("")}</select>
+ <label class="lab">Note</label><textarea class="in" id="nBody" rows="8">${esc(n.content)}</textarea>
+ <div class="row" style="margin-top:16px"><button class="btn gold" onclick="saveNote('${id||""}')">Save note</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
+}
+async function saveNote(id){
+ const title=document.getElementById("nTitle").value.trim(),content=document.getElementById("nBody").value.trim(),bk=document.getElementById("nBook").value||null;
+ if(!content){toast("The note is empty.");return}
+ const row={title,content,book_id:bk,updated_at:new Date().toISOString()};
+ let res;
+ if(id)res=await sb.from("book_notes").update(row).eq("id",id).select().single();
+ else res=await sb.from("book_notes").insert({...row,user_id:ME.id}).select().single();
+ if(res.error){toast("Could not save note: "+res.error.message);return}
+ if(id)NOTES=NOTES.map(n=>n.id===id?res.data:n);else NOTES.unshift(res.data);
+ closeModal();toast("Note saved");renderVault();
+}
+async function delNote(id){
+ if(!confirm("Delete this note permanently?"))return;
+ const{error}=await sb.from("book_notes").delete().eq("id",id);
+ if(error){toast(error.message);return}
+ NOTES=NOTES.filter(n=>n.id!==id);renderVault();
+}
+
+/* ============================= HIGHLIGHTS / BOOKMARKS ============================= */
+function renderHL(){
+ document.getElementById("hlBody").innerHTML=`<div class="sechead"><h2>Highlights</h2><span class="tiny">${HL.length} saved</span></div>`+
+ (HL.length?`<div class="list">${HL.map(h=>`<div class="item"><div style="flex:1">
+  <div class="quote">“${esc(h.selected_text)}”</div>
+  <div class="tiny" style="margin-top:6px">${esc((book(h.book_id)||{}).title||"")} · page ${h.page_number||"–"}</div>
+  ${h.note?`<div class="small muted" style="margin-top:6px">Note: ${esc(h.note)}</div>`:""}</div>
+  <div class="row" style="gap:6px"><button class="btn sm ghost" onclick="openAt('${h.book_id}',${h.chapter_id?`'${h.chapter_id}'`:"null"},${h.page_number||1})">Open</button>
+  <button class="btn sm ghost" onclick="noteOnHL('${h.id}')">Note</button>
+  <button class="btn sm danger" onclick="delHL('${h.id}')">Remove</button></div></div>`).join("")}</div>`
+ :`<div class="empty">No highlights yet. In the reader, select a sentence and press <b>Highlight</b>.</div>`)+`<div style="height:60px"></div>`;
+}
+async function noteOnHL(id){
+ const h=HL.find(x=>x.id===id);const t=prompt("Note for this highlight:",h.note||"");if(t===null)return;
+ const{error}=await sb.from("highlights").update({note:t,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){toast(error.message);return}
+ h.note=t;renderHL();
+}
+async function delHL(id){
+ if(!confirm("Remove this highlight?"))return;
+ const{error}=await sb.from("highlights").delete().eq("id",id);
+ if(error){toast(error.message);return}
+ HL=HL.filter(h=>h.id!==id);renderHL();
+}
+function renderBM(){
+ document.getElementById("bmBody").innerHTML=`<div class="sechead"><h2>Bookmarks</h2><span class="tiny">${BM.length} saved</span></div>`+
+ (BM.length?`<div class="list">${BM.map(b=>`<div class="item"><div style="flex:1">
+  <div class="small">${esc((book(b.book_id)||{}).title||"")} · page ${b.page_number||"–"}</div>
+  <div class="small muted" style="margin-top:5px">${esc(b.text_preview||"")}</div>
+  <div class="tiny" style="margin-top:5px">${new Date(b.created_at).toLocaleString()}</div></div>
+  <div class="row" style="gap:6px"><button class="btn sm ghost" onclick="openAt('${b.book_id}',${b.chapter_id?`'${b.chapter_id}'`:"null"},${b.page_number||1})">Open</button>
+  <button class="btn sm danger" onclick="delBM('${b.id}')">Remove</button></div></div>`).join("")}</div>`
+ :`<div class="empty">No bookmarks yet. While reading, press <b>Bookmark</b> to save your place.</div>`)+`<div style="height:60px"></div>`;
+}
+async function delBM(id){
+ if(!confirm("Remove this bookmark?"))return;
+ const{error}=await sb.from("bookmarks").delete().eq("id",id);
+ if(error){toast(error.message);return}
+ BM=BM.filter(b=>b.id!==id);renderBM();
+}
+
+/* ============================= VOCABULARY + FLASHCARDS ============================= */
+let vFilter="all",vQuery="";
+function renderVocab(){
+ const total=VOCAB.length,learned=VOCAB.filter(v=>v.learned).length;
+ const isDue=v=>!v.learned&&new Date(v.next_review_at)<=new Date();
+ const due=VOCAB.filter(isDue).length;
+ let list=VOCAB.filter(v=>vFilter==="all"||(vFilter==="learned"?v.learned:vFilter==="new"?!v.learned:isDue(v)));
+ if(vQuery)list=list.filter(v=>((v.word||"")+" "+(v.simple_meaning||"")+" "+(v.hinglish_meaning||"")).toLowerCase().includes(vQuery.toLowerCase()));
+ document.getElementById("vocabBody").innerHTML=`
+ <div class="sechead"><h2>My Vocabulary</h2><button class="btn sm gold" onclick="startFlash()">Start revision</button></div>
+ <div class="stats" style="margin-bottom:20px">${[[total,"Words saved"],[learned,"Learned"],[total-learned,"Still learning"],[due,"Due for revision"]].map(x=>`<div class="card stat"><b>${x[0]}</b><span class="tiny">${x[1]}</span></div>`).join("")}</div>
+ <div class="row" style="margin-bottom:14px">
+  <input class="in" style="max-width:280px" placeholder="Search your words…" value="${esc(vQuery)}" onchange="vQuery=this.value;renderVocab()">
+  ${[["all","All"],["new","Not learned"],["learned","Learned"],["due","Due"]].map(f=>`<span class="chip ${vFilter===f[0]?"on":""}" onclick="vFilter='${f[0]}';renderVocab()">${f[1]}</span>`).join("")}
+  <span class="sp"></span><button class="btn sm ghost" onclick="exportVocab()">Export CSV</button></div>
+ ${list.length?`<div class="list">${list.map(v=>`<div class="item"><div style="flex:1">
+  <div class="row" style="gap:8px"><span class="serif" style="font-size:18px;color:var(--gold)">${esc(v.word)}</span><span class="tiny">${esc(v.ipa||"")}</span>${v.learned?`<span class="chip on" style="font-size:10px">learned</span>`:""}</div>
+  <div class="small" style="margin-top:5px">${esc(v.simple_meaning||"—")}</div>
+  <div class="small muted">${esc(v.hinglish_meaning||"")}</div>
+  ${v.example_sentence?`<div class="quote small muted" style="margin-top:5px">“${esc(v.example_sentence)}”</div>`:""}
+  <div class="tiny" style="margin-top:6px">${esc((book(v.book_id)||{}).title||"Added manually")} · ${new Date(v.created_at).toLocaleDateString()}</div></div>
+  <div class="row" style="gap:6px"><button class="btn sm ghost" onclick="say('${esc(v.word)}')">Say</button>
+  <button class="btn sm ghost" onclick="toggleLearned('${v.id}')">${v.learned?"Mark unlearned":"I know this"}</button>
+  <button class="btn sm ghost" onclick="editWord('${v.id}')">Edit</button>
+  <button class="btn sm danger" onclick="delWord('${v.id}')">Delete</button></div></div>`).join("")}</div>`
+ :`<div class="empty">No words here yet. Open a book, tap any word, and save it.</div>`}
+ <div style="height:60px"></div>`;
+}
+async function toggleLearned(id){
+ const v=VOCAB.find(x=>x.id===id);const learned=!v.learned;
+ const patch={learned,next_review_at:new Date(Date.now()+(learned?7:1)*864e5).toISOString(),updated_at:new Date().toISOString()};
+ const{error}=await sb.from("vocabulary").update(patch).eq("id",id);
+ if(error){toast(error.message);return}
+ Object.assign(v,patch);renderVocab();
+}
+async function delWord(id){
+ if(!confirm("Delete this word?"))return;
+ const{error}=await sb.from("vocabulary").delete().eq("id",id);
+ if(error){toast(error.message);return}
+ VOCAB=VOCAB.filter(v=>v.id!==id);renderVocab();
+}
+function editWord(id){
+ const v=VOCAB.find(x=>x.id===id);
+ modal(`<h2 style="margin:0">Edit word</h2>
+ <label class="lab">Word</label><input class="in" id="eW" value="${esc(v.word)}">
+ <label class="lab">Simple meaning</label><input class="in" id="eS" value="${esc(v.simple_meaning)}">
+ <label class="lab">Hinglish</label><input class="in" id="eH" value="${esc(v.hinglish_meaning)}">
+ <label class="lab">Example sentence</label><input class="in" id="eE" value="${esc(v.example_sentence)}">
+ <label class="lab">IPA</label><input class="in" id="eI" value="${esc(v.ipa)}">
+ <label class="lab">Synonyms</label><input class="in" id="eY" value="${esc(v.synonyms)}">
+ <div class="row" style="margin-top:16px"><button class="btn gold" onclick="saveWordEdit('${id}')">Save</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
+}
+async function saveWordEdit(id){
+ const patch={word:document.getElementById("eW").value.trim().toLowerCase(),simple_meaning:document.getElementById("eS").value,hinglish_meaning:document.getElementById("eH").value,
+  example_sentence:document.getElementById("eE").value,ipa:document.getElementById("eI").value,synonyms:document.getElementById("eY").value,updated_at:new Date().toISOString()};
+ if(!patch.word){toast("The word cannot be empty.");return}
+ const{error}=await sb.from("vocabulary").update(patch).eq("id",id);
+ if(error){toast(error.code==="23505"?"You already have that word.":error.message);return}
+ Object.assign(VOCAB.find(x=>x.id===id),patch);closeModal();renderVocab();toast("Word updated");
+}
+let F={queue:[],i:0,shown:false};
+function startFlash(){
+ const q=VOCAB.filter(v=>!v.learned);
+ if(!q.length){toast("Nothing to revise. Save some words first.");return}
+ F={queue:[...q].sort((a,b)=>new Date(a.next_review_at)-new Date(b.next_review_at)),i:0,shown:false};drawFlash();
+}
+function drawFlash(){
+ if(F.i>=F.queue.length){modal(`<div class="flash"><div class="serif" style="font-size:24px">Revision complete</div><div class="small muted">Difficult words will come back sooner.</div><div><button class="btn gold" onclick="closeModal();renderVocab()">Done</button></div></div>`);return}
+ const v=F.queue[F.i];
+ modal(`<div class="tiny" style="text-align:center;margin-bottom:10px">Card ${F.i+1} of ${F.queue.length}</div>
+ <div class="flash"><div class="wd">${esc(v.word)}</div>
+  ${F.shown?`<div class="small">${esc(v.simple_meaning||"—")}</div><div class="small muted">${esc(v.hinglish_meaning||"")}</div>${v.example_sentence?`<div class="quote small" style="color:var(--ink2)">“${esc(v.example_sentence)}”</div>`:""}`
+  :`<div><button class="btn" onclick="F.shown=true;drawFlash()">Show meaning</button></div>`}</div>
+ <div class="row" style="margin-top:16px;justify-content:center">
+  <button class="btn sm ghost" onclick="say('${esc(v.word)}')">Say</button>
+  ${F.shown?`<button class="btn gold sm" onclick="grade('${v.id}',true)">I know this</button><button class="btn sm" onclick="grade('${v.id}',false)">Again later</button>`:""}
+  <button class="btn sm ghost" onclick="F.i++;F.shown=false;drawFlash()">Next word</button>
+  <button class="btn sm ghost" onclick="closeModal();renderVocab()">Exit</button></div>`);
+}
+async function grade(id,known){
+ const v=VOCAB.find(x=>x.id===id);
+ const gaps=[1,1,2,4,7,15,30,60,90,120,180];
+ let patch;
+ if(known){const lv=Math.min(10,(v.revision_level||1)+1);patch={revision_level:lv,next_review_at:new Date(Date.now()+gaps[lv]*864e5).toISOString(),learned:lv>=5}}
+ else{patch={revision_level:1,next_review_at:new Date(Date.now()+36e5).toISOString()};F.queue.push(v)}
+ patch.updated_at=new Date().toISOString();
+ const{error}=await sb.from("vocabulary").update(patch).eq("id",id);
+ if(error){toast(error.message);return}
+ Object.assign(v,patch);F.i++;F.shown=false;drawFlash();
+}
+function exportVocab(){
+ const rows=[["word","simple_meaning","hinglish_meaning","example","ipa","synonyms","learned","saved_on"]]
+  .concat(VOCAB.map(v=>[v.word,v.simple_meaning,v.hinglish_meaning,v.example_sentence,v.ipa,v.synonyms,v.learned,(v.created_at||"").slice(0,10)]));
+ const csv=rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="velora-vocabulary.csv";a.click();
+ toast("Export downloaded. Your data only.");
+}
+
+/* ============================= ADMIN ============================= */
+async function renderAdmin(){
+ const el=document.getElementById("adminBody");
+ if(!ME||ME.role!=="admin"){el.innerHTML=`<div class="empty" style="margin-top:40px">Permission denied. This area is for administrators.</div>`;return}
+ el.innerHTML=`<div style="padding:60px 0"><div class="spin"></div></div>`;
+ const[mr,ir]=await Promise.all([sb.from("profiles").select("*").order("created_at"),sb.from("invitations").select("*").order("created_at",{ascending:false})]);
+ if(mr.error){el.innerHTML=`<div class="msg err">${esc(mr.error.message)}</div>`;return}
+ MEMBERS=mr.data||[];INVITES=ir.data||[];
+ el.innerHTML=`
+ <div class="sechead"><h2>Admin</h2><span class="tiny">Community management</span></div>
+ <div class="stats">${[[MEMBERS.length,"Members"],[MEMBERS.filter(m=>m.status==="active").length,"Active"],[BOOKS.length,"Books"],[BOOKS.filter(b=>b.published).length,"Published"],[INVITES.filter(i=>i.status==="pending").length,"Pending invites"]]
+  .map(x=>`<div class="card stat"><b>${x[0]}</b><span class="tiny">${x[1]}</span></div>`).join("")}</div>
+ <div class="msg" style="margin-top:18px">You see community counts only. Members' notes, vocabulary and reading records are blocked from admins by database rules.</div>
+
+ <div class="sechead"><h2>Invite a member</h2></div>
+ <div class="card"><div class="row">
+  <input class="in" id="invMail" placeholder="member@example.com" style="max-width:300px">
+  <input class="in" id="invName" placeholder="Name (optional)" style="max-width:200px">
+  <button class="btn gold sm" id="invBtn" onclick="invite()">Send invitation</button></div>
+  <div class="tiny" style="margin-top:10px;line-height:1.7">The member gets an email with a link to this site, then chooses a password. Free Supabase email is rate-limited, so invite a few people at a time.</div>
+  ${INVITES.length?`<div class="list" style="margin-top:16px">${INVITES.slice(0,12).map(i=>`<div class="item"><div style="flex:1"><div class="small">${esc(i.email)}</div><div class="tiny">${esc(i.status)} · expires ${new Date(i.expires_at).toLocaleDateString()}</div></div>
+   ${i.status==="pending"?`<button class="btn sm danger" onclick="revokeInvite('${i.id}')">Revoke</button>`:""}</div>`).join("")}</div>`:""}</div>
+
+ <div class="sechead"><h2>Members</h2></div>
+ <div class="list">${MEMBERS.map(m=>`<div class="item"><div style="flex:1">
+  <div class="small">${esc(m.display_name)} ${m.role==="admin"?`<span class="chip on" style="font-size:10px">admin</span>`:""}</div>
+  <div class="tiny" style="text-transform:none;letter-spacing:.3px">${esc(m.email)} · joined ${new Date(m.created_at).toLocaleDateString()} · ${m.status}</div></div>
+  <div class="row" style="gap:6px">${m.id===ME.id?`<span class="tiny">you</span>`:`
+   <button class="btn sm ghost" onclick="setRole('${m.id}','${m.role==="admin"?"member":"admin"}')">Make ${m.role==="admin"?"member":"admin"}</button>
+   <button class="btn sm ${m.status==="active"?"danger":""}" onclick="setMemberStatus('${m.id}','${m.status==="active"?"suspended":"active"}')">${m.status==="active"?"Suspend":"Restore"}</button>`}</div></div>`).join("")}</div>
+
+ <div class="sechead"><h2>Books</h2><button class="btn sm gold" onclick="editBook()">Add book</button></div>
+ ${BOOKS.length?`<div class="list">${BOOKS.map(b=>`<div class="item"><div style="flex:1">
+  <div class="small">${esc(b.title)} ${b.published?"":`<span class="chip" style="font-size:10px">unpublished</span>`}</div>
+  <div class="tiny">${esc(b.author)} · ${esc(b.category)} · ${esc(b.content_type)}${b.total_pages?" · "+b.total_pages+" pages":""}</div></div>
+  <div class="row" style="gap:6px"><button class="btn sm ghost" onclick="editBook('${b.id}')">Edit</button>
+  ${b.content_type==="chapters"?`<button class="btn sm ghost" onclick="manageChapters('${b.id}')">Chapters</button>`:""}
+  <button class="btn sm ghost" onclick="togglePub('${b.id}')">${b.published?"Unpublish":"Publish"}</button>
+  <button class="btn sm danger" onclick="delBook('${b.id}')">Delete</button></div></div>`).join("")}</div>`
+ :`<div class="empty">No books yet. Press <b>Add book</b> and upload a PDF you have the right to share.</div>`}
+ <div style="height:60px"></div>`;
+}
+async function invite(){
+ const email=document.getElementById("invMail").value.trim().toLowerCase(),name=document.getElementById("invName").value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(email)){toast("Enter a valid email address.");return}
+ const btn=document.getElementById("invBtn");btn.disabled=true;btn.textContent="Sending…";
+ const{data,error}=await sb.functions.invoke("invite-member",{body:{email,display_name:name,redirect_to:SITE_URL}});
+ btn.disabled=false;btn.textContent="Send invitation";
+ let msg=error?error.message:(data&&data.error)||"";
+ if(error&&error.context&&error.context.json){try{const j=await error.context.json();if(j&&j.error)msg=j.error}catch(e){}}
+ if(msg){toast(msg);return}
+ toast("Invitation sent to "+email);renderAdmin();
+}
+async function revokeInvite(id){
+ const{error}=await sb.from("invitations").update({status:"revoked"}).eq("id",id);
+ if(error){toast(error.message);return}
+ renderAdmin();
+}
+async function setRole(id,role){
+ if(!confirm("Change this member's role to "+role+"?"))return;
+ const{error}=await sb.from("profiles").update({role}).eq("id",id);
+ if(error){toast(error.message);return}
+ renderAdmin();
+}
+async function setMemberStatus(id,status){
+ if(!confirm((status==="active"?"Restore":"Suspend")+" this member?"))return;
+ const{error}=await sb.from("profiles").update({status}).eq("id",id);
+ if(error){toast(error.message);return}
+ renderAdmin();
+}
+async function togglePub(id){
+ const b=book(id);
+ const{error}=await sb.from("books").update({published:!b.published,updated_at:new Date().toISOString()}).eq("id",id);
+ if(error){toast(error.message);return}
+ b.published=!b.published;renderAdmin();
+}
+async function delBook(id){
+ const b=book(id);
+ if(!confirm('Delete "'+b.title+'" and its chapters and PDF? Members\' progress on it will also be removed. This cannot be undone.'))return;
+ const{error}=await sb.from("books").delete().eq("id",id);
+ if(error){toast(error.message);return}
+ if(b.pdf_path)await sb.storage.from("book-files").remove([b.pdf_path]);
+ BOOKS=BOOKS.filter(x=>x.id!==id);toast("Book deleted");renderAdmin();
+}
+function editBook(id){
+ const b=id?book(id):{title:"",author:"",category:CATS[3],description:"",language:"English",content_type:"pdf",published:false,external_url:""};
+ modal(`<h2 style="margin:0">${id?"Edit book":"Add book"}</h2>
+ <label class="lab">Title</label><input class="in" id="bT" value="${esc(b.title)}">
+ <label class="lab">Author</label><input class="in" id="bA" value="${esc(b.author)}">
+ <label class="lab">Category</label><select class="in" id="bC">${CATS.map(c=>`<option ${b.category===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+ <label class="lab">Language</label><input class="in" id="bL" value="${esc(b.language||"English")}">
+ <label class="lab">Description</label><textarea class="in" id="bD" rows="3">${esc(b.description||"")}</textarea>
+ <label class="lab">Content type</label>
+ <select class="in" id="bType" onchange="document.getElementById('bPdfBox').classList.toggle('hide',this.value!=='pdf');document.getElementById('bUrlBox').classList.toggle('hide',this.value!=='external_link')" ${id?"disabled":""}>
+  <option value="pdf" ${b.content_type==="pdf"?"selected":""}>PDF file (upload once)</option>
+  <option value="chapters" ${b.content_type==="chapters"?"selected":""}>Text chapters (paste or .txt/.md)</option>
+  <option value="external_link" ${b.content_type==="external_link"?"selected":""}>External link</option></select>
+ <div id="bPdfBox" class="${b.content_type==="pdf"?"":"hide"}"><label class="lab">PDF file (max 50 MB on the free plan)${id?" · leave empty to keep the current file":""}</label><input class="in" id="bPdf" type="file" accept="application/pdf"></div>
+ <div id="bUrlBox" class="${b.content_type==="external_link"?"":"hide"}"><label class="lab">Link</label><input class="in" id="bUrl" value="${esc(b.external_url||"")}" placeholder="https://"></div>
+ <label class="lab">Cover image (optional)</label><input class="in" id="bCov" type="file" accept="image/*">
+ <div class="row" style="margin-top:12px"><label class="row small" style="gap:7px"><input type="checkbox" id="bP" ${b.published?"checked":""}> Published (members can see it)</label></div>
+ <div class="msg" style="margin-top:14px">Upload only books you own, that are public domain, or that you have permission to share.</div>
+ <div class="row" style="margin-top:16px"><button class="btn gold" id="bSave" onclick="saveBook('${id||""}')">Save book</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
+}
+async function saveBook(id){
+ const title=document.getElementById("bT").value.trim();if(!title){toast("Title is required.");return}
+ const type=id?book(id).content_type:document.getElementById("bType").value;
+ const btn=document.getElementById("bSave");btn.disabled=true;btn.textContent="Saving…";
+ const fail=m=>{toast(m);btn.disabled=false;btn.textContent="Save book"};
+ const data={title,author:document.getElementById("bA").value.trim()||"Unknown",category:document.getElementById("bC").value,
+  language:document.getElementById("bL").value||"English",description:document.getElementById("bD").value,
+  published:document.getElementById("bP").checked,updated_at:new Date().toISOString()};
+ const pdfFile=document.getElementById("bPdf")&&document.getElementById("bPdf").files[0];
+ if(type==="pdf"){
+  if(!id&&!pdfFile)return fail("Choose a PDF file first.");
+  if(pdfFile){
+   if(pdfFile.size>50*1024*1024)return fail("This PDF is over 50 MB. Compress or split it first.");
+   let pages=null;
+   try{
+    const buf=await pdfFile.arrayBuffer();
+    const doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;pages=doc.numPages;
+    const pg=await doc.getPage(1);const tc=await pg.getTextContent();
+    if(doc.numPages>2&&!tc.items.length&&!confirm("Page 1 has no selectable text. This may be a scanned PDF, where word-tap and highlights will not work. Upload anyway?"))return fail("Upload cancelled.");
+   }catch(e){return fail("This file could not be read as a PDF.")}
+   const path=crypto.randomUUID()+".pdf";
+   const up=await sb.storage.from("book-files").upload(path,pdfFile,{contentType:"application/pdf"});
+   if(up.error)return fail("PDF upload failed: "+up.error.message);
+   if(id&&book(id).pdf_path)await sb.storage.from("book-files").remove([book(id).pdf_path]);
+   data.pdf_path=path;data.total_pages=pages;
+  }
+ }
+ if(type==="external_link"){
+  const u=document.getElementById("bUrl").value.trim();
+  if(!/^https?:\/\//.test(u))return fail("Enter a link starting with https://");
+  data.external_url=u;
+ }
+ const cov=document.getElementById("bCov").files[0];
+ if(cov){
+  const ext=(cov.name.split(".").pop()||"jpg").toLowerCase();
+  const cpath=crypto.randomUUID()+"."+ext;
+  const cu=await sb.storage.from("covers").upload(cpath,cov,{contentType:cov.type});
+  if(cu.error)return fail("Cover upload failed: "+cu.error.message);
+  data.cover_path=sb.storage.from("covers").getPublicUrl(cpath).data.publicUrl;
+ }
+ let res;
+ if(id)res=await sb.from("books").update(data).eq("id",id).select().single();
+ else res=await sb.from("books").insert({...data,content_type:type,created_by:ME.id}).select().single();
+ if(res.error)return fail("Could not save: "+res.error.message);
+ if(id)BOOKS=BOOKS.map(b=>b.id===id?res.data:b);else BOOKS.unshift(res.data);
+ closeModal();toast("Book saved");renderAdmin();
+}
+async function manageChapters(id){
+ const b=book(id);
+ const{data,error}=await sb.from("chapters").select("id,title,chapter_order").eq("book_id",id).order("chapter_order");
+ if(error){toast(error.message);return}
+ const chs=data||[];
+ modal(`<h2 style="margin:0 0 2px">${esc(b.title)}</h2><div class="tiny">${chs.length} chapters</div>
+ <div class="list" style="margin-top:14px">${chs.length?chs.map((c,i)=>`<div class="item"><div style="flex:1" class="small">${i+1}. ${esc(c.title)}</div>
+  <div class="row" style="gap:5px"><button class="btn sm ghost" onclick="moveCh('${id}',${i},-1)">↑</button><button class="btn sm ghost" onclick="moveCh('${id}',${i},1)">↓</button>
+  <button class="btn sm danger" onclick="delCh('${id}','${c.id}')">✕</button></div></div>`).join(""):`<div class="item"><div class="muted small">No chapters yet.</div></div>`}</div>
+ <div class="sechead" style="margin:20px 0 10px"><h2 style="font-size:17px">Add chapter</h2></div>
+ <label class="lab">Chapter title</label><input class="in" id="cT" placeholder="Chapter 1">
+ <label class="lab">Content (blank line between paragraphs)</label><textarea class="in" id="cC" rows="6"></textarea>
+ <label class="lab">Or import .txt / .md</label><input class="in" id="cF" type="file" accept=".txt,.md,text/plain" onchange="importFile(this)">
+ <div class="row" style="margin-top:16px"><button class="btn gold" onclick="addCh('${id}',${chs.length?chs[chs.length-1].chapter_order+1:0})">Add chapter</button><button class="btn ghost" onclick="closeModal()">Close</button></div>`);
+}
+function importFile(input){
+ const f=input.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onerror=()=>toast("The file could not be read.");
+ r.onload=()=>{const txt=(r.result||"").trim();if(!txt){toast("That file is empty. No chapter was created.");return}
+  document.getElementById("cC").value=txt;
+  if(!document.getElementById("cT").value)document.getElementById("cT").value=f.name.replace(/\.(txt|md)$/i,"");
+  toast("File loaded. Review it, then add the chapter.")};
+ r.readAsText(f);
+}
+async function addCh(bookId,order){
+ const title=document.getElementById("cT").value.trim(),content=document.getElementById("cC").value.trim();
+ if(!title||!content){toast("Chapter title and content are both required.");return}
+ const{error}=await sb.from("chapters").insert({book_id:bookId,title,content,chapter_order:order});
+ if(error){toast(error.message);return}
+ toast("Chapter added");manageChapters(bookId);
+}
+async function delCh(bookId,chId){
+ if(!confirm("Delete this chapter?"))return;
+ const{error}=await sb.from("chapters").delete().eq("id",chId);
+ if(error){toast(error.message);return}
+ manageChapters(bookId);
+}
+async function moveCh(bookId,i,d){
+ const{data}=await sb.from("chapters").select("id,chapter_order").eq("book_id",bookId).order("chapter_order");
+ const j=i+d;if(!data||j<0||j>=data.length)return;
+ const a=data[i],c=data[j];
+ const e1=await sb.from("chapters").update({chapter_order:1000000}).eq("id",a.id);
+ const e2=await sb.from("chapters").update({chapter_order:a.chapter_order}).eq("id",c.id);
+ const e3=await sb.from("chapters").update({chapter_order:c.chapter_order}).eq("id",a.id);
+ const err=e1.error||e2.error||e3.error;if(err){toast(err.message);return}
+ manageChapters(bookId);
+}
+
+/* ============================= SETUP / STATUS ============================= */
+function renderSetup(){
+ document.getElementById("setupBody").innerHTML=`
+ <div class="sechead"><h2>Status</h2><span class="tiny">What is connected</span></div>
+ <div class="list" style="max-width:860px">
+ ${[["Connected","Supabase login, books, PDF storage, reading progress, vocabulary, highlights, bookmarks, notes, goals, reviews, sessions, preferences."],
+    ["You are","Signed in as "+esc(ME.email)+" · role: "+esc(ME.role)],
+    ["Needs setup","Word explanations: the explain Edge Function and an AI key are not deployed yet, so tapping a word shows a notice and lets you type your own meaning."],
+    ["Scanned PDFs","If a PDF has no selectable text, reading works but word-tap and highlights do not."],
+    ["Not built","Community analytics across members, notifications, JSON export of all data."],
+    ["Privacy","Your notes, vocabulary and progress are protected by database rules. Not even admins can read them."]]
+  .map(r=>`<div class="item"><div style="min-width:130px"><span class="chip">${r[0]}</span></div><div class="small" style="flex:1;color:var(--ink2)">${r[1]}</div></div>`).join("")}
+ </div>
+ <div class="sechead"><h2>Test privacy yourself</h2></div>
+ <p class="small muted" style="max-width:760px">In the Supabase SQL Editor, with two real member ids, these must return 0 rows or leave the role as member.</p>
+ <pre class="sql">begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"MEMBER_A_ID","role":"authenticated"}';
+select count(*) from vocabulary where user_id = 'MEMBER_B_ID';
+select count(*) from book_notes where user_id = 'MEMBER_B_ID';
+select count(*) from user_books where user_id = 'MEMBER_B_ID';
+update profiles set role = 'admin' where id = 'MEMBER_A_ID';
+rollback;</pre>
+ <div style="height:60px"></div>`;
+}
+window.addEventListener("online",()=>toast("Back online."));
+window.addEventListener("offline",()=>toast("You are offline. Changes will not be saved."));
+</script>
+</body>
+</html>
